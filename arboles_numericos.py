@@ -62,13 +62,13 @@ def entrena_arbol(datos, target, clase_default,
         
         return NodoN(terminal=True, clase_default=clase_default)
     
-    if isinstance(variables_seleccionadas, int):
-        atributos_nuevos = random.sample(atributos, k=variables_seleccionadas)
+    if isinstance(variables_seleccionadas, int) and variables_seleccionadas > 0:
+        atributos_nuevos = random.sample(atributos, k = min(variables_seleccionadas, len(atributos)))
     else:
         atributos_nuevos = atributos
     
     variable, valor = selecciona_variable_valor(
-        datos, target, atributos
+        datos, target, atributos_nuevos
     )
     nodo = NodoN(
         terminal=False, 
