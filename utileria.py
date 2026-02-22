@@ -40,24 +40,45 @@ def descomprime_zip(archivo, directorio='datos'):
 def lee_csv(archivo, atributos=None, separador=','):
     """
     Lee un archivo CSV y regresa una lista de diccionarios.
-    Se asume que la primera linea contiene el nombre de los atributos.
-    
+    Detecta si la primera línea contiene cabecera y la omite si es necesario.
+
     Parámetros
     ----------
     archivo : str
         Nombre del archivo CSV.
-    atributos : list(str)
-        Lista de atributos a considerar. Si es None, se asume que la primera linea contiene los nombres de los atributos.
+    atributos : list(str) o None
+        Lista de atributos a considerar. Si es None, intenta detectar si el archivo tiene cabecera.
     separador : str
         Separador de columnas.
+
+    Retorna
+    -------
+    list[dict]
+        Lista de diccionarios con los datos del CSV.
     """
-    with open(archivo, 'r') as f:
-        lineas = f.readlines()
-    if atributos is None:   
-        columnas = lineas[0].strip().split(separador)
+    with open(archivo, 'r', encoding='utf-8') as f:
+        lineas = [l.strip() for l in f.readlines() if l.strip()]
+
+    primera_fila = [valor.strip().replace('"', '') for valor in lineas[0].split(separador)]
+
+    if atributos is None:
+        if all(any(c.isalpha() for c in valor) for valor in primera_fila):
+            columnas = primera_fila
+            lineas = lineas[1:]
+        else:
+            columnas = [f"col_{i}" for i in range(len(primera_fila))]
     else:
+        if all(any(c.isalpha() for c in valor) for valor in primera_fila):
+            columnas = primera_fila
+            lineas = lineas[1:]
+        if primera_fila == atributos:
+            lineas = lineas[1:] 
         columnas = atributos
+
     datos = []
-    for l in lineas[1:]:
-        datos.append({c: v for c, v in zip(columnas, l.strip().split(','))})
+    for l in lineas:
+        valores = [v.strip().replace('"', '') for v in l.split(separador)]
+        if len(valores) == len(columnas): 
+            datos.append({c: v for c, v in zip(columnas, valores)})
+    
     return datos

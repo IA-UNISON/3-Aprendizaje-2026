@@ -27,7 +27,7 @@ Para esta tarea, tienes como tarea el desarrollar y probar un algoritmo de
 *bosques aleatorios* basado en los algortimos ya presentados,
 para esto hay que hacer lo siguiente:
 
-1. En el archivo `arboles_numericos.py` se encuentra la difuiente función:
+1. En el archivo `arboles_numericos.py` se encuentra la siguiente función:
    
    ```python
     def entrena_arbol(datos, target, clase_default, 
@@ -43,7 +43,7 @@ para esto hay que hacer lo siguiente:
    para seleccionar el par `(atributo, valor)` en ese nodo (solo en ese nodo). Recuerda que 
    a los hijos se les envía todos los atributos en forma recursiva.
 
-2. En el archivo `bosque_aleatorio.py` desarrolla una función para entrenar busques 
+2. En el archivo `bosque_aleatorio.py` desarrolla una función para entrenar bosques 
    aleatorios, basándose en el uso de la función `entrena_arbol` del modulo 
    `arboles_numericos.py`. El algoritmo deberá:
 
@@ -56,7 +56,7 @@ para esto hay que hacer lo siguiente:
     Puedes usar varias funciones, que separen un problema grande en varios más pequeños y tratables.
 
 3. En el archivo `prueba_BA.py` usa un conjunto de datos **diferente** a los que ya 
-   usamos para árboles cualitativos y numérico del 
+   usamos para árboles cualitativos y numéricos del 
    [UC Irvine Machine Learning Repository](https://archive.ics.uci.edu/datasets/). 
    Muestra que pasa conforme se aumenta el número de árboles en tu bosque, la máxima
    profundidad de los árboles, o la cantidad de variables a considerar en cada nodo.
