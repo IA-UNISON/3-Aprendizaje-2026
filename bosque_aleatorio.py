@@ -1,81 +1,77 @@
 """
-Implementación de Bosques Aleatorios basada en árboles de decisión numéricos.
+Implementación de Bosques Aleatorios utilizando árboles de decisión numéricos
+basados en entropía.
 
-Un bosque se representa como una lista de árboles (nodos raíz).
-Cada árbol se entrena con un subconjunto bootstrap de los datos y
-con un número limitado de variables consideradas en cada nodo.
+Un bosque es una lista de árboles entrenados con:
+- Muestreo bootstrap (con reemplazo)
+- Selección aleatoria de variables en cada nodo
 """
-
-__author__ = "Tu Nombre"
-__date__ = "Febrero 2026"
 
 import random
 from collections import Counter
+
 from arboles_numericos import entrena_arbol
 
 
-def bootstrap(datos):
-    """
-    Genera un subconjunto bootstrap (muestreo con reemplazo)
-    del mismo tamaño que el conjunto original.
-    """
-    return [random.choice(datos) for _ in range(len(datos))]
-
+# --------------------------------------------------
+# Entrenamiento del bosque aleatorio
+# --------------------------------------------------
 
 def entrena_bosque(
     datos,
     target,
-    n_arboles=10,
+    M=10,
     max_profundidad=None,
-    variables_por_nodo=None,
     acc_nodo=1.0,
-    min_ejemplos=0
+    min_ejemplos=0,
+    variables_seleccionadas=None
 ):
     """
-    Entrena un bosque aleatorio.
+    Entrena un bosque aleatorio como una lista de árboles.
 
     Parámetros:
     -----------
-    datos : list(dict)
-        Conjunto de datos de entrenamiento
-    target : str
-        Nombre del atributo objetivo
-    n_arboles : int
-        Número de árboles en el bosque
-    max_profundidad : int o None
+    datos: list(dict)
+        Conjunto de entrenamiento
+    target: str
+        Atributo clase
+    M: int
+        Número de árboles del bosque
+    max_profundidad: int o None
         Profundidad máxima de cada árbol
-    variables_por_nodo : int o None
-        Número de variables a considerar en cada nodo
-    acc_nodo : float
-        Precisión mínima para considerar un nodo como hoja
-    min_ejemplos : int
-        Número mínimo de ejemplos para dividir un nodo
+    acc_nodo: float
+        Precisión mínima para nodo hoja
+    min_ejemplos: int
+        Mínimo de ejemplos para dividir
+    variables_seleccionadas: int
+        Número de variables a considerar por nodo
 
     Regresa:
     --------
-    bosque : list
+    bosque: list
         Lista de árboles (nodos raíz)
     """
 
     bosque = []
 
-    for _ in range(n_arboles):
-        # Crear subconjunto bootstrap
-        datos_bootstrap = bootstrap(datos)
+    for _ in range(M):
 
-        # Clase por default (mayoría)
-        clases = Counter(d[target] for d in datos_bootstrap)
+        # Bootstrap: muestreo con reemplazo
+        muestra = [random.choice(datos) for _ in range(len(datos))]
+
+        # Clase por default
+        clases = Counter(d[target] for d in muestra)
         clase_default = clases.most_common(1)[0][0]
 
-        # Entrenar árbol individual
+        # Entrenar árbol
         arbol = entrena_arbol(
-            datos_bootstrap,
+            muestra,
             target,
             clase_default,
             max_profundidad=max_profundidad,
             acc_nodo=acc_nodo,
             min_ejemplos=min_ejemplos,
-            variables_seleccionadas=variables_por_nodo
+            variables_seleccionadas=variables_seleccionadas
         )
 
         bosque.append(arbol)
@@ -83,26 +79,20 @@ def entrena_bosque(
     return bosque
 
 
+# --------------------------------------------------
+# Predicción con bosque aleatorio
+# --------------------------------------------------
+
 def predice_bosque(bosque, datos):
     """
-    Realiza predicciones usando votación mayoritaria.
+    Realiza predicciones usando votación mayoritaria
     """
+
     predicciones_finales = []
 
-    for instancia in datos:
-        votos = [arbol.predice(instancia) for arbol in bosque]
-        clase_mayoritaria = Counter(votos).most_common(1)[0][0]
-        predicciones_finales.append(clase_mayoritaria)
+    for d in datos:
+        votos = [arbol.predice(d) for arbol in bosque]
+        clase = Counter(votos).most_common(1)[0][0]
+        predicciones_finales.append(clase)
 
     return predicciones_finales
-
-
-def evalua_bosque(bosque, datos, target):
-    """
-    Evalúa la precisión del bosque aleatorio.
-    """
-    predicciones = predice_bosque(bosque, datos)
-    aciertos = sum(
-        1 for p, d in zip(predicciones, datos) if p == d[target]
-    )
-    return aciertos / len(datos)
