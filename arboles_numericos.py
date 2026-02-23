@@ -7,11 +7,12 @@
       
 """
 
-__author__ = "Julio Waissman"
-__date__ = "enero 2025"
+__author__ = "Oliver Ruiz"
+__date__ = "Febrero 2026"
 
 
 import math
+import random
 from collections import Counter
 
 def entrena_arbol(datos, target, clase_default, 
@@ -61,9 +62,16 @@ def entrena_arbol(datos, target, clase_default,
         
         return NodoN(terminal=True, clase_default=clase_default)
     
+    
+    if variables_seleccionadas is not None:
+        if isinstance(variables_seleccionadas, int):
+            num_atributos = max(0, min(variables_seleccionadas, len(atributos)))
+            atributos = random.sample(atributos, num_atributos)
+        
     variable, valor = selecciona_variable_valor(
         datos, target, atributos
     )
+    
     nodo = NodoN(
         terminal=False, 
         clase_default=clase_default,
@@ -85,7 +93,6 @@ def entrena_arbol(datos, target, clase_default,
         acc_nodo, min_ejemplos, variables_seleccionadas
     )   
     return nodo
-
 def selecciona_variable_valor(datos, target, atributos):
     """
     Selecciona el atributo y el valor que mejor separa las clases
