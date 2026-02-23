@@ -46,15 +46,20 @@ def entrena_arbol(datos, target, clase_default,
         El nodo raíz del árbol de desición
     
     """
+    # Criterios para deterinar si es un nodo hoja
+    if  len(datos) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    
     atributos = list(datos[0].keys())
     atributos.remove(target)
         
-    # Criterios para deterinar si es un nodo hoja
-    if  len(datos) == 0 or len(atributos) == 0:
+    
+    if len(atributos) == 0:
         return NodoN(terminal=True, clase_default=clase_default)
     
     clases = Counter(d[target] for d in datos)
     clase_default = clases.most_common(1)[0][0]
+    
     
     if (max_profundidad == 0 or 
         len(datos) <= min_ejemplos or 
@@ -71,6 +76,13 @@ def entrena_arbol(datos, target, clase_default,
     variable, valor = selecciona_variable_valor(
         datos, target, atributos
     )
+    
+    #seguro antibucles
+    datos_menor = [d for d in datos if d[variable] < valor]
+    datos_mayor = [d for d in datos if d[variable] >= valor]
+    
+    if len(datos_menor) == 0 or len(datos_mayor) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
     
     nodo = NodoN(
         terminal=False, 

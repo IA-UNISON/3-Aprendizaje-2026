@@ -94,7 +94,7 @@ def predice_bosque(bosque, instancia):
     clase: str
         La clase predicha 
     """
-    predicciones = [arbol.prediccion(instancia) for arbol in bosque]
+    predicciones = [arbol.predice(instancia) for arbol in bosque]
     
     conteo = Counter(predicciones)
     clase_predicha = conteo.most_common(1)[0][0]
