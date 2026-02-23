@@ -7,11 +7,12 @@
       
 """
 
-__author__ = "Julio Waissman"
-__date__ = "enero 2025"
+__author__ = "Oliver Ruiz"
+__date__ = "Febrero 2026"
 
 
 import math
+import random
 from collections import Counter
 
 def entrena_arbol(datos, target, clase_default, 
@@ -45,15 +46,20 @@ def entrena_arbol(datos, target, clase_default,
         El nodo raíz del árbol de desición
     
     """
+    # Criterios para deterinar si es un nodo hoja
+    if  len(datos) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    
     atributos = list(datos[0].keys())
     atributos.remove(target)
         
-    # Criterios para deterinar si es un nodo hoja
-    if  len(datos) == 0 or len(atributos) == 0:
+    
+    if len(atributos) == 0:
         return NodoN(terminal=True, clase_default=clase_default)
     
     clases = Counter(d[target] for d in datos)
     clase_default = clases.most_common(1)[0][0]
+    
     
     if (max_profundidad == 0 or 
         len(datos) <= min_ejemplos or 
@@ -61,9 +67,23 @@ def entrena_arbol(datos, target, clase_default,
         
         return NodoN(terminal=True, clase_default=clase_default)
     
+    
+    if variables_seleccionadas is not None:
+        if isinstance(variables_seleccionadas, int):
+            num_atributos = max(0, min(variables_seleccionadas, len(atributos)))
+            atributos = random.sample(atributos, num_atributos)
+        
     variable, valor = selecciona_variable_valor(
         datos, target, atributos
     )
+    
+    #seguro antibucles
+    datos_menor = [d for d in datos if d[variable] < valor]
+    datos_mayor = [d for d in datos if d[variable] >= valor]
+    
+    if len(datos_menor) == 0 or len(datos_mayor) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    
     nodo = NodoN(
         terminal=False, 
         clase_default=clase_default,
@@ -85,7 +105,6 @@ def entrena_arbol(datos, target, clase_default,
         acc_nodo, min_ejemplos, variables_seleccionadas
     )   
     return nodo
-
 def selecciona_variable_valor(datos, target, atributos):
     """
     Selecciona el atributo y el valor que mejor separa las clases
