@@ -11,7 +11,7 @@ __author__ = "Julio Waissman"
 __date__ = "enero 2025"
 
 
-import math
+import math, random
 from collections import Counter
 
 def entrena_arbol(datos, target, clase_default, 
@@ -45,11 +45,20 @@ def entrena_arbol(datos, target, clase_default,
         El nodo raíz del árbol de desición
     
     """
-    atributos = list(datos[0].keys())
-    atributos.remove(target)
         
     # Criterios para deterinar si es un nodo hoja
+    
+    """ 
     if  len(datos) == 0 or len(atributos) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    """
+    if  len(datos) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    
+    atributos = list(datos[0].keys())
+    atributos.remove(target)
+    
+    if len(atributos) == 0:
         return NodoN(terminal=True, clase_default=clase_default)
     
     clases = Counter(d[target] for d in datos)
@@ -58,11 +67,10 @@ def entrena_arbol(datos, target, clase_default,
     if (max_profundidad == 0 or 
         len(datos) <= min_ejemplos or 
         clases.most_common(1)[0][1] / len(datos) >= acc_nodo):
-        
-        return NodoN(terminal=True, clase_default=clase_default)
+            return NodoN(terminal=True, clase_default=clase_default)
     
     variable, valor = selecciona_variable_valor(
-        datos, target, atributos
+        datos, target, random.sample(atributos, variables_seleccionadas) if type(variables_seleccionadas) == int else atributos
     )
     nodo = NodoN(
         terminal=False, 
