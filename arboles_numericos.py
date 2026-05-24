@@ -46,6 +46,9 @@ def entrena_arbol(datos, target, clase_default,
         El nodo raíz del árbol de desición
     
     """
+    if len(datos) == 0:
+        return NodoN(terminal=True, clase_default=clase_default)
+    
     atributos = list(datos[0].keys())
     atributos.remove(target)
         
@@ -66,7 +69,7 @@ def entrena_arbol(datos, target, clase_default,
     if isinstance(variables_seleccionadas, int):
         atributos_usados = random.sample(
             atributos,
-            min(variables_seleccionados, len(atributos))
+            min(variables_seleccionadas, len(atributos))
         )
     else:
         atributos_usados = atributos
